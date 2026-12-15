@@ -1,0 +1,23 @@
+Can you make a custom plugin for home assistant?
+Make it in this dir.
+I also want you to write a README.md and a AI-Changelog.md in this dir
+you should deploy on max-ubuntu-server to test
+Prompt me for max-ubuntu-servers creds if you don't have them
+max-ubuntu-server is accable via tailscale
+I want you to create a plugin that make feit electric devices work with home assistant
+this plugin should work local if the user dicies or the cloud
+
+
+
+# Secondary
+
+
+pubish git resullts and comments  
+
+give this plugin an icon  
+
+publish this plugin to hacs or marketplace 
+
+## 
+# agy   --dangerously-skip-permissions
+# claude --resume 8b77f12e-17dd-4ecc-bfff-feef2b679e2

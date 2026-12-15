@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Feit Electric devices",
+        "description": "An account login finds your devices and their local keys for you. You can still choose local-only control afterwards.",
+        "menu_options": {
+          "account": "Log in with the Smart Life or Tuya Smart app",
+          "manual": "Add one device by its local key (no cloud)"
+        }
+      },
+      "account": {
+        "title": "Log in",
+        "description": "Your Feit devices must be paired with the **Smart Life** or **Tuya Smart** app. In the app, open **Me**, tap the gear icon, then **Account and Security**, and copy the **User Code** at the bottom.",
+        "data": {
+          "user_code": "User code"
+        }
+      },
+      "scan": {
+        "title": "Scan the QR code",
+        "description": "Scan this code with the same app (**+** at the top right, then **Scan**), confirm the login there, and only then select Submit. Reading your devices can take a minute.\n\nIf the app says \"please use the designated app\", it refused the code. Scan with the Smart Life or Tuya Smart app itself, not the Feit Electric app or a phone camera. Use the same app and account that your user code came from. If one of the two apps refuses, try the other with its own user code."
+      },
+      "devices": {
+        "title": "Choose devices",
+        "data": {
+          "mode": "How to control them",
+          "devices": "Devices"
+        },
+        "data_description": {
+          "devices": "The list shows every device in the account. Select only the ones you want here."
+        }
+      },
+      "manual": {
+        "title": "Add one device",
+        "description": "Devices seen on your network: {seen}",
+        "data": {
+          "name": "Name",
+          "device_id": "Device ID",
+          "local_key": "Local key",
+          "host": "IP address",
+          "version": "Protocol version",
+          "type": "Device type"
+        },
+        "data_description": {
+          "host": "Leave empty to find the device by its broadcasts."
+        }
+      }
+    },
+    "error": {
+      "login_failed": "Login failed: {message}",
+      "none_selected": "Select at least one device.",
+      "bad_key": "A local key has exactly 16 characters.",
+      "not_found": "This device was not seen on the network. Enter its IP address.",
+      "cannot_connect": "Could not connect: {message}. Check the local key and close the app, as some devices accept only one connection.",
+      "unknown_type": "The device type was not recognised. Choose another one."
+    },
+    "abort": {
+      "already_configured": "This is already set up.",
+      "no_devices": "This account has no devices. Pair them with the Smart Life app first.",
+      "reauth_successful": "You are logged in again.",
+      "wrong_account": "This is a different account. Log in with the original one."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Feit Electric",
+        "menu_options": {
+          "settings": "Local or cloud control",
+          "device": "Set a device's address or local key",
+          "refresh": "Refresh devices and local keys from the account"
+        }
+      },
+      "settings": {
+        "title": "Local or cloud control",
+        "data": {
+          "mode": "How to control devices",
+          "cloud_devices": "Always use the cloud for",
+          "poll_interval": "Local polling interval"
+        },
+        "data_description": {
+          "cloud_devices": "For battery-powered devices, which sleep and cannot be reached locally.",
+          "poll_interval": "Changes normally arrive at once. Polling catches any that were missed, and reads power meters."
+        }
+      },
+      "device": {
+        "title": "Choose a device",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "address": {
+        "title": "{name}",
+        "data": {
+          "host": "IP address",
+          "version": "Protocol version",
+          "local_key": "New local key"
+        },
+        "data_description": {
+          "host": "Leave empty to find the device by its broadcasts. Needed if it is on another subnet.",
+          "local_key": "Leave empty to keep the current key. It changes when a device is paired again."
+        }
+      },
+      "choose": {
+        "title": "Choose devices",
+        "data": {
+          "devices": "Devices"
+        }
+      }
+    },
+    "error": {
+      "none_selected": "Select at least one device.",
+      "bad_key": "A local key has exactly 16 characters."
+    },
+    "abort": {
+      "saved": "Saved.",
+      "no_devices": "This account has no devices.",
+      "refresh_failed": "Could not read the account: {message}"
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "local": "Local only (never contacts the cloud)",
+        "auto": "Local first, cloud as backup",
+        "cloud": "Cloud only"
+      }
+    },
+    "version": {
+      "options": {
+        "auto": "Detect"
+      }
+    },
+    "type": {
+      "options": {
+        "auto": "Detect",
+        "bulb": "Bulb or light strip",
+        "bulb_legacy": "Bulb (older generation)",
+        "dimmer": "Dimmer",
+        "plug": "Plug",
+        "switch": "Wall switch"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "connection": {
+        "name": "Connection",
+        "state": {
+          "local": "Local",
+          "cloud": "Cloud",
+          "offline": "Offline"
+        }
+      }
+    }
+  }
+}
