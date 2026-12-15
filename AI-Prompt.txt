@@ -18,6 +18,9 @@ give this plugin an icon
 
 publish this plugin to hacs or marketplace 
 
+can you make it so you can connect my feit eletric devices via the connectedd android device or via other ways  
+
+
 ## 
 # agy   --dangerously-skip-permissions
 # claude --resume 8b77f12e-17dd-4ecc-bfff-feef2b679e2
