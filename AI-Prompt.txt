@@ -20,7 +20,23 @@ publish this plugin to hacs or marketplace
 
 can you make it so you can connect my feit eletric devices via the connectedd android device or via other ways  
 
+I want to rev engineer the feit phone app to put those devices in ha
 
+you could also try and proxy the creds install an app if needed
+
+how about you install an app that allows for a user ca to proxy the ssl credds
+
+I don't believe that works on feit eletric apps if I am wrong tell me 
+
+ You hit a wall there feit eltric will not pair to tuya .com 
+
+you can insstall an app on the phone to bypass the ca and tls issues
+
+ I want you to do #1 
+
+there are ca apps on the google play stoee you can install
+
+can you make the app support mutli color, color cycle and sync devices color cycle
 ## 
 # agy   --dangerously-skip-permissions
 # claude --resume 8b77f12e-17dd-4ecc-bfff-feef2b679e2

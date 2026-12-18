@@ -49,11 +49,42 @@ Choose **One device, using its local key** and enter the device ID and the 16-ch
 
 | Device | Entities |
 | --- | --- |
-| Bulbs, strips, dimmers | Light: on/off, brightness, color temperature, color and scenes, as supported |
+| Bulbs, strips, dimmers | Light: on/off, brightness, color temperature, full RGB color, the bulb's own scenes, and a software **Color Cycle** effect, as supported |
 | Switches, plugs | One switch per outlet; power, voltage and current if metered |
 | Fan controllers | Fan: speed and direction |
 | Sensors | Motion, door, leak, smoke, temperature, humidity, illuminance, battery |
 | Any | Extra settings the device offers (timers, power-on state) and the *Connection* sensor |
+
+## Color and color cycling
+
+Color-capable lights expose full RGB color (the standard color picker) plus any
+scenes the bulb itself offers, listed as effects.
+
+For a smooth rainbow that Home Assistant drives — and that stays **in step across
+several bulbs** — use the color-cycle services:
+
+- **`feit_electric.color_cycle`** — target one or more lights and they cycle the
+  color wheel together. `seconds` sets the time for one full loop (default 30).
+  Targeting several lights in a single call keeps them synchronized, because one
+  timer drives them all.
+- **`feit_electric.stop_color_cycle`** — stop cycling; each light holds its color.
+
+A single light can also be set to the **Color Cycle** effect from the light card;
+that runs it on its own. Changing color, brightness, white or another effect, or
+turning the light off, ends cycling for that light.
+
+Example — sync three bulbs through a 20-second rainbow:
+
+```yaml
+service: feit_electric.color_cycle
+target:
+  entity_id:
+    - light.living_room_lamp
+    - light.hallway
+    - light.desk
+data:
+  seconds: 20
+```
 
 ## Options
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_TEMP_KELVIN,
@@ -13,9 +14,24 @@ from homeassistant.components.light import (
     LightEntity,
     LightEntityFeature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.service import async_extract_entity_ids
 
+from .color_cycle import (
+    DEFAULT_SECONDS,
+    EFFECT_COLOR_CYCLE,
+    MAX_SECONDS,
+    MIN_SECONDS,
+    get_manager,
+)
+from .const import (
+    ATTR_SECONDS,
+    DOMAIN,
+    SERVICE_COLOR_CYCLE,
+    SERVICE_STOP_COLOR_CYCLE,
+)
 from .entity import FeitEntity
 from .hub import FeitConfigEntry, FeitDevice
 from .models import LightLayout, decode_color, light_layouts, remap
@@ -33,6 +49,40 @@ async def async_setup_entry(
         FeitLight(device, layout)
         for device in entry.runtime_data.devices.values()
         for layout in light_layouts(device.spec)
+    )
+    _register_services(hass)
+
+
+_CYCLE_SCHEMA = cv.make_entity_service_schema(
+    {
+        vol.Optional(ATTR_SECONDS, default=DEFAULT_SECONDS): vol.All(
+            vol.Coerce(float), vol.Range(min=MIN_SECONDS, max=MAX_SECONDS)
+        )
+    }
+)
+_STOP_SCHEMA = cv.make_entity_service_schema({})
+
+
+@callback
+def _register_services(hass: HomeAssistant) -> None:
+    """Register the colour-cycle services once for the whole domain."""
+    if hass.services.has_service(DOMAIN, SERVICE_COLOR_CYCLE):
+        return
+
+    async def _start(call: ServiceCall) -> None:
+        manager = get_manager(hass)
+        lights = manager.collect(await async_extract_entity_ids(hass, call))
+        manager.start(lights, call.data[ATTR_SECONDS])
+
+    async def _stop(call: ServiceCall) -> None:
+        manager = get_manager(hass)
+        manager.stop(manager.collect(await async_extract_entity_ids(hass, call)))
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_COLOR_CYCLE, _start, schema=_CYCLE_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_STOP_COLOR_CYCLE, _stop, schema=_STOP_SCHEMA
     )
 
 
@@ -56,11 +106,25 @@ class FeitLight(FeitEntity, LightEntity):
         if not modes:
             modes = {ColorMode.BRIGHTNESS if layout.brightness else ColorMode.ONOFF}
         self._attr_supported_color_modes = modes
+        effects: list[str] = []
         if layout.mode:
             effects = [m for m in layout.mode.options if m not in ("white", "colour")]
-            if effects:
-                self._attr_effect_list = effects
-                self._attr_supported_features = LightEntityFeature.EFFECT
+        if ColorMode.HS in modes:
+            effects = [*effects, EFFECT_COLOR_CYCLE]
+        if effects:
+            self._attr_effect_list = effects
+            self._attr_supported_features = LightEntityFeature.EFFECT
+
+    @property
+    def supports_color(self) -> bool:
+        return ColorMode.HS in (self.supported_color_modes or ())
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        get_manager(self.hass).register(self)
+
+    async def async_will_remove_from_hass(self) -> None:
+        get_manager(self.hass).unregister(self)
 
     @property
     def is_on(self) -> bool | None:
@@ -68,6 +132,8 @@ class FeitLight(FeitEntity, LightEntity):
 
     @property
     def effect(self) -> str | None:
+        if self.hass is not None and get_manager(self.hass).is_cycling(self):
+            return EFFECT_COLOR_CYCLE
         mode = self.read(self.layout.mode)
         return mode if mode in (self._attr_effect_list or ()) else None
 
@@ -115,8 +181,35 @@ class FeitLight(FeitEntity, LightEntity):
             return None
         return remap(value, dp.minimum, dp.maximum, WARMEST_KELVIN, COOLEST_KELVIN)
 
+    async def async_apply_cycle_color(self, hue: float) -> None:
+        """Set one step of a colour cycle: full-saturation hue, keep level."""
+        layout = self.layout
+        top = layout.color.color_max
+        level = self.brightness or 255
+        values: dict[str, Any] = {
+            layout.color.code: {
+                "h": round(hue) % 360,
+                "s": top,
+                "v": remap(level, 1, 255, top // 100, top),
+            }
+        }
+        if layout.mode and self.read(layout.mode) != "colour":
+            values[layout.mode.code] = "colour"
+        if not self.is_on:
+            values[layout.switch.code] = True
+        await self.device.async_send(values)
+
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on, sending all changes as one command."""
+        manager = get_manager(self.hass)
+        if kwargs.get(ATTR_EFFECT) == EFFECT_COLOR_CYCLE:
+            if not self.is_on:
+                await self.device.async_send({self.layout.switch.code: True})
+            manager.start([self], DEFAULT_SECONDS)
+            return
+        # Any other command (colour, white, temperature, a device scene, off)
+        # ends software cycling on this light.
+        manager.stop([self])
         layout = self.layout
         values: dict[str, Any] = {}
         new_mode = None
@@ -164,4 +257,5 @@ class FeitLight(FeitEntity, LightEntity):
         await self.device.async_send(values)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        get_manager(self.hass).stop([self])
         await self.device.async_send({self.layout.switch.code: False})

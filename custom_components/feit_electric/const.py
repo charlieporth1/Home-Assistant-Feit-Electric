@@ -22,6 +22,11 @@ CONF_MODE = "mode"
 CONF_CLOUD_DEVICES = "cloud_devices"
 CONF_POLL_INTERVAL = "poll_interval"
 
+# Services
+SERVICE_COLOR_CYCLE = "color_cycle"
+SERVICE_STOP_COLOR_CYCLE = "stop_color_cycle"
+ATTR_SECONDS = "seconds"
+
 MODE_LOCAL = "local"
 MODE_CLOUD = "cloud"
 MODE_AUTO = "auto"

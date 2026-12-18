@@ -1,0 +1,22 @@
+color_cycle:
+  target:
+    entity:
+      integration: feit_electric
+      domain: light
+  fields:
+    seconds:
+      default: 30
+      example: 30
+      selector:
+        number:
+          min: 3
+          max: 3600
+          step: 1
+          unit_of_measurement: s
+          mode: box
+
+stop_color_cycle:
+  target:
+    entity:
+      integration: feit_electric
+      domain: light

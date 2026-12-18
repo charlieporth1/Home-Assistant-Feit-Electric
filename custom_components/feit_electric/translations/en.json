@@ -153,5 +153,21 @@
         }
       }
     }
+  },
+  "services": {
+    "color_cycle": {
+      "name": "Color cycle",
+      "description": "Smoothly cycle one or more Feit lights through the colour wheel. Target several lights in one call and they stay in sync.",
+      "fields": {
+        "seconds": {
+          "name": "Seconds per cycle",
+          "description": "Time for one full trip around the colour wheel. Lower is faster."
+        }
+      }
+    },
+    "stop_color_cycle": {
+      "name": "Stop color cycle",
+      "description": "Stop colour cycling on the targeted Feit lights; they hold their current colour."
+    }
   }
 }

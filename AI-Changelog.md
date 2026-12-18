@@ -4,6 +4,17 @@ Written by Claude (Anthropic). All notable changes to the Feit Electric integrat
 
 ## Unreleased
 
+- `color_cycle.py`: software color cycling for lights. One timer steps a shared
+  hue and pushes it to every member of a cycle in the same tick, so a group of
+  bulbs stays synchronized — something the bulbs' own scene modes cannot do.
+- `light.py`: color-capable lights gain a **Color Cycle** effect (runs on one
+  light), and two new services — `feit_electric.color_cycle` (target several
+  lights to cycle them in sync, with a `seconds`-per-loop speed) and
+  `feit_electric.stop_color_cycle`. Setting color, white, temperature, another
+  effect, or turning off ends cycling for that light. Full RGB color was already
+  supported; this adds the cycling and the cross-device sync.
+- `services.yaml`, `strings.json`, `translations/en.json`: definitions and UI
+  text for the two services.
 - Setup and README explain the app's "please use the designated app" message. The app refuses the QR code; the code itself has the same format as Home Assistant's own Tuya integration. Not deployed yet.
 
 ## [1.0.0] - 2026-12-14
