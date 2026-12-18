@@ -4,7 +4,9 @@ A custom integration for Feit Electric smart bulbs, light strips, dimmers, switc
 
 Feit Electric's Wi-Fi devices are Tuya hardware, so this integration speaks Tuya's LAN protocol (versions 3.1 to 3.5) and Tuya's cloud API.
 
-> **Status:** tested with simulated devices and a simulated cloud, not yet with a real Feit Electric device. See [AI-Changelog.md](AI-Changelog.md).
+> **Status:** local control is confirmed working against real Feit Electric bulbs (LAN discovery, local keys, on/off, brightness and RGB color). See [AI-Changelog.md](AI-Changelog.md).
+>
+> **Cloud / account login does not work with Feit Electric devices.** The Feit app is a Tuya OEM app, and its QR sign-in cannot approve the Smart Life / Tuya Smart login this integration uses — it fails with *"please use the designated app to scan the code to log in"* — and Feit devices will not pair into a Tuya developer or Smart Life account. Until there is another way to obtain the keys from the cloud, use the **local key** setup below, and expect **Cloud only** and **Automatic** modes to be non-functional for these devices.
 
 ## Local or cloud
 
@@ -30,7 +32,9 @@ Needs Home Assistant 2025.8 or newer.
 
 Go to **Settings → Devices & services → Add integration → Feit Electric**.
 
-### With an account (easiest)
+### With an account (not working for Feit devices)
+
+> **This method currently does not work for Feit Electric devices** — the Feit app cannot approve the QR login (*"please use the designated app"*), and Feit devices will not pair into a Smart Life / Tuya Smart or Tuya developer account. Use **With a local key** below instead. The steps are kept here in case a future app or firmware change makes the account login usable.
 
 Local control needs a secret *local key* for each device. Signing in once fetches all of them; you don't need a Tuya developer account.
 
