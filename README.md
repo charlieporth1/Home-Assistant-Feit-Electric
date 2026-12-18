@@ -49,6 +49,8 @@ In local mode the saved keys keep working if the cloud or your internet connecti
 
 Choose **One device, using its local key** and enter the device ID and the 16-character key. The form lists device IDs seen on your network. Leave the address empty to find the device automatically.
 
+This is the supported path for Feit devices. See the [Local Setup Guide](Local-Setup-Guide.md) for finding devices on the LAN, obtaining each device's local key, and verifying control.
+
 ## Entities
 
 | Device | Entities |
