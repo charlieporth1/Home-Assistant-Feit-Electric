@@ -28,16 +28,37 @@ Only the **local key** is secret and has to be obtained.
 ## Step 1 — Find your devices on the LAN
 
 Feit/Tuya devices broadcast their ID and protocol version on UDP 6666/6667. You can
-list them without any key:
+list them without any key. **Run this on a machine on the same subnet as the bulbs**
+— broadcasts don't cross subnets or VLANs, so the Home Assistant host is usually the
+right place:
 
 ```bash
 python3 -m pip install tinytuya
 python3 -c "import tinytuya, json; print(json.dumps(tinytuya.deviceScan(False, 6), indent=2))"
 ```
 
-Each entry shows the device's IP, its `gwId`/`id`, and its `version`. Note the ID and
-version for every bulb you want to add. (Run this from a machine on the same subnet
-as the bulbs — e.g. the Home Assistant host.)
+If Home Assistant runs in Docker, run it inside the container so it uses the same
+network view the integration has:
+
+```bash
+docker exec home-assistant python3 -c "import tinytuya, json; print(json.dumps(tinytuya.deviceScan(False, 6), indent=2))"
+```
+
+Each entry shows the device's IP, its `gwId`/`id`, and its `version`:
+
+```json
+"192.168.14.176": { "ip": "192.168.14.176", "gwId": "ebf1f5166380c854a8kcrq", "version": "3.4" }
+```
+
+Write down, for every bulb you want to add, its **ID** (`gwId`), its **version**, and
+its **IP**. Tips:
+
+- If a device is missing, it may be on a different VLAN, asleep (battery sensors), or
+  behind a gateway — those need the cloud and won't appear here.
+- The IP is only needed if auto-discovery later fails; the integration can find most
+  devices on its own, so recording it is optional but handy.
+- A device still paired to the Feit app will show up here; you do **not** need to
+  unpair it to read its ID and version.
 
 ---
 
@@ -64,9 +85,37 @@ Feit Electric devices do **not** support the usual cloud key-retrieval methods:
 - **If you have a key from another source** (a device you previously extracted, a key a
   tool already produced, or a capture you made), skip straight to Step 3.
 
-> If you capture the traffic yourself and save the flow/pcap file, it can be parsed to
-> pull the `local_key` for each device ID out of the decoded bodies. Keep that file
-> private — it contains the secrets for your devices.
+> If you capture the traffic yourself and save the decoded flow (for example a HAR or
+> Charles `.chlsj`/JSON export), the repo includes a parser that pulls the `local_key`
+> for each device ID out of the bodies — see below. Keep that file private; it contains
+> the secrets for your devices.
+
+### Parsing a capture you produced
+
+`tools/extract_local_keys.py` reads a file **you already have** that contains the
+decoded request/response bodies (HAR, Charles session saved as JSON/`.chlsj`, or any
+text/JSON dump). It does not capture or intercept anything itself — it just scans the
+bodies for device records and prints the `id → local_key` pairs:
+
+```bash
+python3 -I tools/extract_local_keys.py my-capture.har
+# or JSON output you can save:
+python3 -I tools/extract_local_keys.py my-capture.chlsj --json > keys.json
+```
+
+Example output:
+
+```
+DEVICE ID               LOCAL KEY         VERSION  NAME
+eb5e07da2e855551e4z160  <16-char key>     3.4      Rack #3
+ebf1f5166380c854a8kcrq  <16-char key>     3.4      Rack #1 Part 2
+```
+
+Run it with `python3 -I` so the interpreter doesn't load anything from the capture
+file's directory. If it prints "No device id / local_key pairs found", the file holds
+only raw encrypted TLS, not the decoded bodies — the keys aren't recoverable from that.
+
+Take each `DEVICE ID` / `LOCAL KEY` pair into [Step 3](#step-3--add-the-device-in-home-assistant).
 
 ---
 
@@ -89,21 +138,38 @@ other integrations). It keeps working even if the internet or cloud is down.
 
 ## Step 4 — Verify
 
-- Each device gets a **Connection** sensor that should read `local`.
-- Toggle the light / switch from the dashboard and confirm the device responds.
-- For a color bulb, set a color and try the **Color Cycle** effect:
+1. **Connection sensor:** each device gets a **Connection** sensor. In local mode it
+   should read `local`. If it reads `offline`, the key or version is wrong, the device
+   is on another subnet, or discovery couldn't find its IP — set the IP explicitly
+   (Step 3) and recheck.
+2. **Basic control:** toggle the light/switch from the dashboard and confirm the
+   device reacts. Try brightness and, on a tunable bulb, white temperature.
+3. **Color (color bulbs only):** set a color from the light card. Only bulbs that
+   expose a color data point support this; tunable-white bulbs won't show a color
+   wheel.
+4. **Color Cycle effect:** set a color bulb to the **Color Cycle** effect, or call the
+   service:
 
-  ```yaml
-  action: feit_electric.color_cycle
-  target:
-    entity_id: light.your_color_bulb
-  data:
-    seconds: 20
-  ```
+   ```yaml
+   action: feit_electric.color_cycle
+   target:
+     entity_id: light.your_color_bulb
+   data:
+     seconds: 20
+   ```
 
-  Stop it with `feit_electric.stop_color_cycle` or by turning the light off. Pointing
-  the service at several color bulbs in one call cycles them in sync off one shared
-  timer.
+   Stop it with `feit_electric.stop_color_cycle` or by turning the light off. Pointing
+   the service at several color bulbs in one call cycles them **in sync** off one
+   shared timer.
+
+### If a device won't come online
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Connection shows `offline` | Wrong local key | Re-check the 16-char key from Step 2 |
+| Works then drops out | Wrong protocol version | Try the version from the scan (3.3 / 3.4 / 3.5) |
+| Never discovered | Different subnet/VLAN | Set the IP explicitly, or move it onto the HA subnet |
+| Control is erratic | Two apps connected at once | Tuya bulbs allow one LAN session; close other tools |
 
 ---
 
