@@ -6,7 +6,7 @@ Prompt me for max-ubuntu-servers creds if you don't have them
 max-ubuntu-server is accable via tailscale
 I want you to create a plugin that make feit electric devices work with home assistant
 this plugin should work local if the user dicies or the cloud
-
+give this app a icon
 
 
 # Secondary
@@ -41,6 +41,14 @@ can you make the app support mutli color, color cycle and sync devices color cyc
 can you add ot the readme.md that cloud is broken 
 
 can you create a guide to downgrade the feit app andfind the local keys via charles proxy called Local-Setup-Guide.md
+
+yes, but include a section for charles proxy because tinytuya wizard will not work with feit-eleric app
+
+link it from the readme and commit both 
+
+tell them you may ned to downgrade the app to a version lower released in 2021 in the guide
+
+give this app a icon
 
 ## 
 # agy   --dangerously-skip-permissions
