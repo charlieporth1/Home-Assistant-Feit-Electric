@@ -1,0 +1,10 @@
+{
+  "services": {
+    "color_cycle": {
+      "service": "mdi:palette"
+    },
+    "stop_color_cycle": {
+      "service": "mdi:palette-outline"
+    }
+  }
+}

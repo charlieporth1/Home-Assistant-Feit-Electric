@@ -1,5 +1,7 @@
 # Feit Electric for Home Assistant
 
+<img src="brand/icon.png" alt="Feit Electric integration icon" width="128" align="right">
+
 A custom integration for Feit Electric smart bulbs, light strips, dimmers, switches, plugs and sensors. You choose whether devices are controlled over your own network or through the cloud.
 
 Feit Electric's Wi-Fi devices are Tuya hardware, so this integration speaks Tuya's LAN protocol (versions 3.1 to 3.5) and Tuya's cloud API.
